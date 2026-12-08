@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile and notification preferences in PlaceVerify.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "description": "Student full name (1..100 chars)" },
+        "email": { "type": "string", "format": "email", "description": "Student email address" },
+        "college": { "type": "string", "description": "Optional college/university name" },
+        "branch": { "type": "string", "description": "Optional academic branch/department" },
+        "cgpa": { "type": "number", "description": "Optional CGPA on a 10-point scale (0..10)" },
+        "graduationYear": { "type": "integer", "description": "Optional batch graduation year (2000..2100)" },
+        "notifyDeadlines": { "type": "boolean", "description": "Enable deadline reminder notifications" },
+        "notifyNewOpportunities": { "type": "boolean", "description": "Enable new verified opportunity notifications" },
+        "aiUsageDate": { "type": "string", "description": "Optional date string yyyy-MM-dd for daily AI cap tracking" },
+        "aiUsageCount": { "type": "integer", "description": "Optional daily AI usage count" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())" }
+      },
+      "required": ["displayName", "email", "notifyDeadlines", "notifyNewOpportunities", "createdAt", "updatedAt"]
+    },
+    "DeviceToken": {
+      "title": "DeviceToken",
+      "description": "FCM registration token stored per user device.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "description": "FCM registration token" },
+        "platform": { "type": "string", "enum": ["android"], "description": "Client platform" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["token", "platform", "updatedAt"]
+    },
+    "SavedOpportunity": {
+      "title": "SavedOpportunity",
+      "description": "Denormalized saved placement opportunity for offline access and deadline reminders.",
+      "type": "object",
+      "properties": {
+        "opportunityId": { "type": "string", "description": "Referenced opportunity document ID" },
+        "companyName": { "type": "string", "description": "Hiring company name" },
+        "role": { "type": "string", "description": "Job role title" },
+        "deadline": { "type": "string", "format": "date-time", "description": "Optional application deadline timestamp" },
+        "savedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when saved (FieldValue.serverTimestamp())" },
+        "reminderEnabled": { "type": "boolean", "description": "Whether deadline push reminders are enabled" },
+        "reminderD3Sent": { "type": "boolean", "description": "Whether 3-day reminder was sent" },
+        "reminderH24Sent": { "type": "boolean", "description": "Whether 24-hour reminder was sent" }
+      },
+      "required": ["opportunityId", "companyName", "role", "savedAt", "reminderEnabled"]
+    },
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Campus placement or internship opportunity extracted from a notice and moderated.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "description": "Hiring company name" },
+        "companyNameLower": { "type": "string", "description": "Lowercase company name for prefix queries" },
+        "role": { "type": "string", "description": "Job title / role" },
+        "jobType": { "type": "string", "enum": ["FULL_TIME", "INTERNSHIP", "INTERNSHIP_PLUS_PPO", "UNKNOWN"] },
+        "eligibilityText": { "type": "string", "description": "Plain-English eligibility summary" },
+        "minCgpa": { "type": "number", "description": "Optional minimum CGPA (0..10)" },
+        "allowedBranches": { "type": "array", "description": "Allowed branches (max 30 strings)" },
+        "graduationYear": { "type": "integer", "description": "Optional target graduation year" },
+        "packageText": { "type": "string", "description": "Compensation text as stated" },
+        "packageLpa": { "type": "number", "description": "Optional annual CTC in LPA (0..500)" },
+        "location": { "type": "string", "description": "Optional job location" },
+        "deadline": { "type": "string", "format": "date-time", "description": "Optional application deadline timestamp" },
+        "deadlineHasTime": { "type": "boolean", "description": "Whether deadline includes a specific time" },
+        "applyLink": { "type": "string", "description": "Optional https:// application URL" },
+        "selectionProcess": { "type": "string", "description": "Optional selection rounds description" },
+        "summary": { "type": "string", "description": "AI-generated and user-reviewed summary" },
+        "aiExtracted": { "type": "boolean", "description": "Whether AI extraction was used" },
+        "aiConfidence": { "type": "number", "description": "Optional AI confidence score (0.0..1.0)" },
+        "status": { "type": "string", "enum": ["PENDING", "VERIFIED", "REJECTED", "UNDER_REVIEW"] },
+        "rejectionReason": { "type": "string", "description": "Optional moderator rejection reason" },
+        "createdBy": { "type": "string", "description": "Creator UID or 'deleted'" },
+        "createdByName": { "type": "string", "description": "Creator display name" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp on update" },
+        "verifiedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp when verified" },
+        "verifiedBy": { "type": "string", "description": "Optional moderator UID" },
+        "sourceFilePath": { "type": "string", "description": "Optional private Storage path" },
+        "sourceFileType": { "type": "string", "description": "Optional source MIME/file type" },
+        "searchKeywords": { "type": "array", "description": "Lowercase tokenized keywords (max 30)" },
+        "reportCount": { "type": "integer", "description": "Abuse/error report counter" }
+      },
+      "required": [
+        "companyName",
+        "companyNameLower",
+        "role",
+        "jobType",
+        "eligibilityText",
+        "allowedBranches",
+        "packageText",
+        "deadlineHasTime",
+        "summary",
+        "aiExtracted",
+        "status",
+        "createdBy",
+        "createdByName",
+        "createdAt",
+        "searchKeywords",
+        "reportCount"
+      ]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User-submitted report on an opportunity.",
+      "type": "object",
+      "properties": {
+        "opportunityId": { "type": "string", "description": "Target opportunity ID" },
+        "reporterId": { "type": "string", "description": "Reporting user UID" },
+        "reason": { "type": "string", "enum": ["INCORRECT", "SPAM", "INAPPROPRIATE", "EXPIRED", "OTHER"] },
+        "details": { "type": "string", "description": "Optional additional details (max 500 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["opportunityId", "reporterId", "reason", "createdAt"]
+    },
+    "AiFeedback": {
+      "title": "AiFeedback",
+      "description": "Thumbs up/down feedback on AI extraction or summary.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Author user UID" },
+        "opportunityId": { "type": "string", "description": "Optional opportunity ID" },
+        "rating": { "type": "string", "enum": ["UP", "DOWN"] },
+        "comment": { "type": "string", "description": "Optional feedback comment (max 500 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["uid", "rating", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile documents."
+    },
+    "/users/{uid}/devices/{token}": {
+      "schema": { "$ref": "#/entities/DeviceToken" },
+      "description": "Per-user FCM registration tokens."
+    },
+    "/users/{uid}/saved/{opportunityId}": {
+      "schema": { "$ref": "#/entities/SavedOpportunity" },
+      "description": "Per-user saved opportunities and reminder state."
+    },
+    "/opportunities/{opportunityId}": {
+      "schema": { "$ref": "#/entities/Opportunity" },
+      "description": "Placement opportunities feed and moderation queue."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Abuse/inaccuracy reports keyed by {opportunityId}_{reporterUid}."
+    },
+    "/aiFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/AiFeedback" },
+      "description": "Write-only user ratings on AI-extracted notice summaries."
+    }
+  }
+}

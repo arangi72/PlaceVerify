@@ -1,0 +1,12 @@
+{
+  "name": "placeverify-rules-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test firestore.test.js"
+  },
+  "dependencies": {
+    "@firebase/rules-unit-testing": "^3.0.3",
+    "firebase": "^10.14.1"
+  }
+}

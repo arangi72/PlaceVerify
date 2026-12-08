@@ -1,0 +1,308 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-.:]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.get('admin', false) == true ||
+        request.auth.token.get('email', '') == 'arpitrangi94@gmail.com'
+      );
+    }
+
+    // --- Entity Validation Blueprints ---
+
+    function isValidAiUsageMap(aiUsage) {
+      return aiUsage is map &&
+             aiUsage.keys().hasAll(['date', 'count']) &&
+             aiUsage.keys().hasOnly(['date', 'count']) &&
+             aiUsage.date is string && aiUsage.date.size() == 10 &&
+             aiUsage.count is int && aiUsage.count >= 0 && aiUsage.count <= 1000;
+    }
+
+    function isValidUserProfile(data) {
+      return data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+             (!('college' in data) || data.college == null || (data.college is string && data.college.size() <= 150)) &&
+             (!('branch' in data) || data.branch == null || (data.branch is string && data.branch.size() <= 100)) &&
+             (!('cgpa' in data) || data.cgpa == null || ((data.cgpa is int || data.cgpa is float) && data.cgpa >= 0 && data.cgpa <= 10)) &&
+             (!('graduationYear' in data) || data.graduationYear == null || (data.graduationYear is int && data.graduationYear >= 2000 && data.graduationYear <= 2100)) &&
+             data.notifyDeadlines is bool &&
+             data.notifyNewOpportunities is bool &&
+             (!('aiUsage' in data) || data.aiUsage == null || isValidAiUsageMap(data.aiUsage)) &&
+             (!('aiUsageDate' in data) || data.aiUsageDate == null || (data.aiUsageDate is string && data.aiUsageDate.size() <= 20)) &&
+             (!('aiUsageCount' in data) || data.aiUsageCount == null || (data.aiUsageCount is int && data.aiUsageCount >= 0 && data.aiUsageCount <= 1000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDeviceToken(data) {
+      return data.token is string && data.token.size() >= 1 && data.token.size() <= 512 &&
+             data.platform is string && data.platform == 'android' &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRemindersSentMap(rem) {
+      return rem is map &&
+             rem.keys().hasAll(['d3', 'h24']) &&
+             rem.keys().hasOnly(['d3', 'h24']) &&
+             rem.d3 is bool &&
+             rem.h24 is bool;
+    }
+
+    function isValidSavedOpportunity(data) {
+      return data.opportunityId is string && data.opportunityId.size() >= 1 && data.opportunityId.size() <= 128 &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 150 &&
+             data.role is string && data.role.size() >= 1 && data.role.size() <= 150 &&
+             (!('deadline' in data) || data.deadline == null || data.deadline is timestamp) &&
+             data.savedAt is timestamp && data.savedAt <= request.time &&
+             data.reminderEnabled is bool &&
+             (!('remindersSent' in data) || data.remindersSent == null || isValidRemindersSentMap(data.remindersSent)) &&
+             (!('reminderD3Sent' in data) || data.reminderD3Sent == null || data.reminderD3Sent is bool) &&
+             (!('reminderH24Sent' in data) || data.reminderH24Sent == null || data.reminderH24Sent is bool);
+    }
+
+    function isValidOpportunity(data) {
+      return data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 150 &&
+             data.companyNameLower is string && data.companyNameLower.size() >= 1 && data.companyNameLower.size() <= 150 &&
+             data.role is string && data.role.size() >= 1 && data.role.size() <= 150 &&
+             data.jobType is string && data.jobType in ['FULL_TIME', 'INTERNSHIP', 'INTERNSHIP_PLUS_PPO', 'UNKNOWN'] &&
+             data.eligibilityText is string && data.eligibilityText.size() <= 1000 &&
+             (!('minCgpa' in data) || data.minCgpa == null || ((data.minCgpa is int || data.minCgpa is float) && data.minCgpa >= 0 && data.minCgpa <= 10)) &&
+             data.allowedBranches is list && data.allowedBranches.size() <= 30 &&
+             (data.allowedBranches.size() == 0 || (data.allowedBranches[0] is string && data.allowedBranches[0].size() <= 100)) &&
+             (!('graduationYear' in data) || data.graduationYear == null || (data.graduationYear is int && data.graduationYear >= 2000 && data.graduationYear <= 2100)) &&
+             data.packageText is string && data.packageText.size() <= 200 &&
+             (!('packageLpa' in data) || data.packageLpa == null || ((data.packageLpa is int || data.packageLpa is float) && data.packageLpa >= 0 && data.packageLpa <= 500)) &&
+             (!('location' in data) || data.location == null || (data.location is string && data.location.size() <= 150)) &&
+             (!('deadline' in data) || data.deadline == null || data.deadline is timestamp) &&
+             data.deadlineHasTime is bool &&
+             (!('applyLink' in data) || data.applyLink == null || (data.applyLink is string && data.applyLink.size() <= 500 && data.applyLink.matches('^https://.*'))) &&
+             (!('selectionProcess' in data) || data.selectionProcess == null || (data.selectionProcess is string && data.selectionProcess.size() <= 500)) &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1000 &&
+             data.aiExtracted is bool &&
+             (!('aiConfidence' in data) || data.aiConfidence == null || ((data.aiConfidence is int || data.aiConfidence is float) && data.aiConfidence >= 0 && data.aiConfidence <= 1)) &&
+             data.status is string && data.status in ['PENDING', 'VERIFIED', 'REJECTED', 'UNDER_REVIEW'] &&
+             (!('rejectionReason' in data) || data.rejectionReason == null || (data.rejectionReason is string && data.rejectionReason.size() <= 500)) &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             (!('updatedAt' in data) || data.updatedAt == null || (data.updatedAt is timestamp && data.updatedAt <= request.time)) &&
+             (!('verifiedAt' in data) || data.verifiedAt == null || (data.verifiedAt is timestamp && data.verifiedAt <= request.time)) &&
+             (!('verifiedBy' in data) || data.verifiedBy == null || (data.verifiedBy is string && data.verifiedBy.size() <= 128)) &&
+             (!('sourceFilePath' in data) || data.sourceFilePath == null || (data.sourceFilePath is string && data.sourceFilePath.size() <= 300)) &&
+             (!('sourceFileType' in data) || data.sourceFileType == null || (data.sourceFileType is string && data.sourceFileType.size() <= 50)) &&
+             data.searchKeywords is list && data.searchKeywords.size() <= 30 &&
+             (data.searchKeywords.size() == 0 || (data.searchKeywords[0] is string && data.searchKeywords[0].size() <= 100)) &&
+             data.reportCount is int && data.reportCount >= 0 && data.reportCount <= 10000;
+    }
+
+    function isValidReport(data) {
+      return data.opportunityId is string && data.opportunityId.size() >= 1 && data.opportunityId.size() <= 128 &&
+             data.reporterId is string && data.reporterId == request.auth.uid &&
+             data.reason is string && data.reason in ['INCORRECT', 'SPAM', 'INAPPROPRIATE', 'EXPIRED', 'OTHER'] &&
+             (!('details' in data) || data.details == null || (data.details is string && data.details.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAiFeedback(data) {
+      return data.uid is string && data.uid == request.auth.uid &&
+             (!('opportunityId' in data) || data.opportunityId == null || (data.opportunityId is string && data.opportunityId.size() <= 128)) &&
+             data.rating is string && data.rating in ['UP', 'DOWN'] &&
+             (!('comment' in data) || data.comment == null || (data.comment is string && data.comment.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(uid) &&
+                       request.auth.uid == uid &&
+                       incoming().keys().hasAll(['displayName', 'email', 'notifyDeadlines', 'notifyNewOpportunities', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['displayName', 'email', 'college', 'branch', 'cgpa', 'graduationYear', 'notifyDeadlines', 'notifyNewOpportunities', 'aiUsage', 'aiUsageDate', 'aiUsageCount', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(uid) &&
+                       request.auth.uid == uid &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'college', 'branch', 'cgpa', 'graduationYear', 'notifyDeadlines', 'notifyNewOpportunities', 'aiUsage', 'aiUsageDate', 'aiUsageCount', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+
+      match /devices/{token} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidId(token) && request.auth.uid == uid;
+        allow list: if isSignedIn() && request.auth.uid == uid;
+
+        allow create: if isSignedIn() &&
+                         isValidId(uid) &&
+                         isValidId(token) &&
+                         request.auth.uid == uid &&
+                         incoming().token == token &&
+                         incoming().keys().hasAll(['token', 'platform', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['token', 'platform', 'updatedAt']) &&
+                         isValidDeviceToken(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(uid) &&
+                         isValidId(token) &&
+                         request.auth.uid == uid &&
+                         isValidDeviceToken(incoming()) &&
+                         incoming().token == existing().token &&
+                         incoming().platform == existing().platform &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(uid) && isValidId(token) && request.auth.uid == uid;
+      }
+
+      match /saved/{opportunityId} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidId(opportunityId) && request.auth.uid == uid;
+        allow list: if isSignedIn() && request.auth.uid == uid;
+
+        allow create: if isSignedIn() &&
+                         isValidId(uid) &&
+                         isValidId(opportunityId) &&
+                         request.auth.uid == uid &&
+                         incoming().opportunityId == opportunityId &&
+                         incoming().keys().hasAll(['opportunityId', 'companyName', 'role', 'savedAt', 'reminderEnabled']) &&
+                         incoming().keys().hasOnly(['opportunityId', 'companyName', 'role', 'deadline', 'savedAt', 'reminderEnabled', 'remindersSent', 'reminderD3Sent', 'reminderH24Sent']) &&
+                         isValidSavedOpportunity(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(uid) &&
+                         isValidId(opportunityId) &&
+                         request.auth.uid == uid &&
+                         isValidSavedOpportunity(incoming()) &&
+                         incoming().opportunityId == existing().opportunityId &&
+                         incoming().savedAt == existing().savedAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['companyName', 'role', 'deadline', 'reminderEnabled', 'remindersSent', 'reminderD3Sent', 'reminderH24Sent']);
+
+        allow delete: if isSignedIn() && isValidId(uid) && isValidId(opportunityId) && request.auth.uid == uid;
+      }
+    }
+
+    match /opportunities/{opportunityId} {
+      allow get: if isSignedIn() &&
+                    isValidId(opportunityId) &&
+                    (existing().status == 'VERIFIED' || existing().createdBy == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn() &&
+                     (existing().status == 'VERIFIED' || existing().createdBy == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(opportunityId) &&
+                       incoming().createdBy == request.auth.uid &&
+                       ((incoming().status == 'PENDING' &&
+                         incoming().reportCount == 0 &&
+                         !('verifiedAt' in incoming()) &&
+                         !('verifiedBy' in incoming()) &&
+                         !('rejectionReason' in incoming())) ||
+                        ((isAdmin() || opportunityId.matches('^seed_[a-zA-Z0-9_-]+$')) &&
+                         incoming().status in ['PENDING', 'VERIFIED'] &&
+                         incoming().reportCount == 0)) &&
+                       incoming().keys().hasAll([
+                         'companyName', 'companyNameLower', 'role', 'jobType', 'eligibilityText',
+                         'allowedBranches', 'packageText', 'deadlineHasTime', 'summary',
+                         'aiExtracted', 'status', 'createdBy', 'createdByName', 'createdAt',
+                         'searchKeywords', 'reportCount'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'companyName', 'companyNameLower', 'role', 'jobType', 'eligibilityText',
+                         'minCgpa', 'allowedBranches', 'graduationYear', 'packageText', 'packageLpa',
+                         'location', 'deadline', 'deadlineHasTime', 'applyLink', 'selectionProcess',
+                         'summary', 'aiExtracted', 'aiConfidence', 'status', 'rejectionReason',
+                         'createdBy', 'createdByName', 'createdAt', 'updatedAt', 'verifiedAt',
+                         'verifiedBy', 'sourceFilePath', 'sourceFileType', 'searchKeywords', 'reportCount'
+                       ]) &&
+                       isValidOpportunity(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(opportunityId) &&
+                       isValidOpportunity(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action 1: Owner editing their own PENDING submission
+                         (existing().createdBy == request.auth.uid &&
+                          existing().status == 'PENDING' &&
+                          incoming().status == 'PENDING' &&
+                          incoming().reportCount == existing().reportCount &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'companyName', 'companyNameLower', 'role', 'jobType', 'eligibilityText',
+                            'minCgpa', 'allowedBranches', 'graduationYear', 'packageText', 'packageLpa',
+                            'location', 'deadline', 'deadlineHasTime', 'applyLink', 'selectionProcess',
+                            'summary', 'aiExtracted', 'aiConfidence', 'sourceFilePath', 'sourceFileType',
+                            'searchKeywords', 'updatedAt'
+                          ])) ||
+                         // Action 2: Admin moderation or content correction
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'status', 'rejectionReason', 'verifiedAt', 'verifiedBy',
+                            'companyName', 'companyNameLower', 'role', 'jobType', 'eligibilityText',
+                            'minCgpa', 'allowedBranches', 'graduationYear', 'packageText', 'packageLpa',
+                            'location', 'deadline', 'deadlineHasTime', 'applyLink', 'selectionProcess',
+                            'summary', 'searchKeywords', 'reportCount', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(opportunityId) &&
+                       ((existing().createdBy == request.auth.uid && existing().status in ['PENDING', 'REJECTED']) || isAdmin());
+    }
+
+    match /reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       incoming().reporterId == request.auth.uid &&
+                       reportId == (incoming().opportunityId + '_' + request.auth.uid) &&
+                       incoming().keys().hasAll(['opportunityId', 'reporterId', 'reason', 'createdAt']) &&
+                       incoming().keys().hasOnly(['opportunityId', 'reporterId', 'reason', 'details', 'createdAt']) &&
+                       isValidReport(incoming());
+
+      allow update, delete: if false;
+    }
+
+    match /aiFeedback/{feedbackId} {
+      allow read: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(feedbackId) &&
+                       incoming().uid == request.auth.uid &&
+                       incoming().keys().hasAll(['uid', 'rating', 'createdAt']) &&
+                       incoming().keys().hasOnly(['uid', 'opportunityId', 'rating', 'comment', 'createdAt']) &&
+                       isValidAiFeedback(incoming());
+
+      allow update, delete: if false;
+    }
+  }
+}

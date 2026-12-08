@@ -1,0 +1,146 @@
+<resources>
+    <string name="app_name">PlaceVerify</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_upload">Upload</string>
+    <string name="nav_saved">Saved</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_admin">Moderate</string>
+
+    <!-- Auth & Onboarding -->
+    <string name="auth_headline">Campus Placements, Verified &amp; Clear</string>
+    <string name="auth_subtitle">Browse verified drives, extract placement notices with Gemini AI, and never miss a deadline.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_terms_notice">By continuing, you agree to the PlaceVerify Terms of Service and Privacy Policy.</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="terms_of_service">Terms of Service</string>
+    <string name="auth_trust_badge_1">AI-Extracted Notice Summaries</string>
+    <string name="auth_trust_badge_2">Moderator-Verified Opportunities</string>
+    <string name="auth_trust_badge_3">Smart 72h &amp; 24h Deadline Reminders</string>
+    <string name="auth_error_generic">Authentication failed. Please try again.</string>
+    <string name="auth_error_cancelled">Sign-in was cancelled. Please select a Google account to continue.</string>
+    <string name="auth_or_continue_email">or continue with email</string>
+    <string name="auth_tab_sign_in">Sign In</string>
+    <string name="auth_tab_create_account">Create Account</string>
+    <string name="auth_full_name_label">Full Name</string>
+    <string name="auth_email_label">Email Address</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_confirm_password_label">Confirm Password</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_sign_in_email_cta">Sign In with Email</string>
+    <string name="auth_create_account_cta">Create Account</string>
+    <string name="auth_creating_account">Creating account…</string>
+    <string name="auth_show_password">Show password</string>
+    <string name="auth_hide_password">Hide password</string>
+
+    <!-- Connectivity & Force Update -->
+    <string name="offline_banner_text">You are offline — showing cached opportunities &amp; saved drives.</string>
+    <string name="force_update_title">Update Required</string>
+    <string name="force_update_message">A newer version of PlaceVerify is required to continue. Please update from Google Play.</string>
+    <string name="force_update_button">Update on Google Play</string>
+
+    <!-- Notification Permission -->
+    <string name="notif_nudge_title">Enable Deadline &amp; Drive Alerts</string>
+    <string name="notif_nudge_body">Get notified 72 hours and 24 hours before saved placement deadlines close.</string>
+    <string name="notif_nudge_allow">Enable Alerts</string>
+    <string name="notif_nudge_dismiss">Not now</string>
+    <string name="channel_deadlines_name">Deadline Reminders</string>
+    <string name="channel_deadlines_desc">High-priority alerts 3 days and 24 hours before saved opportunity deadlines</string>
+    <string name="channel_new_opps_name">New Verified Opportunities</string>
+    <string name="channel_new_opps_desc">Notifications when a new campus placement opportunity is verified</string>
+
+    <!-- Home & Feed -->
+    <string name="home_search_placeholder">Search companies, roles, or branches…</string>
+    <string name="filter_all">All Drives</string>
+    <string name="filter_full_time">Full-Time</string>
+    <string name="filter_internship">Internship</string>
+    <string name="filter_internship_ppo">Intern + PPO</string>
+    <string name="filter_closing_soon">Closing Soon</string>
+    <string name="filter_show_closed">Show Closed</string>
+    <string name="sort_latest">Latest</string>
+    <string name="sort_closing_soon">Closing Soon</string>
+    <string name="load_more">Load More Opportunities</string>
+    <string name="seed_demo_drives">Seed Sample Verified Drives</string>
+    <string name="empty_home_title">No Verified Opportunities Yet</string>
+    <string name="empty_home_subtitle">Upload a campus placement notice to extract details with AI, or load sample verified drives to explore.</string>
+
+    <!-- Search -->
+    <string name="search_field_hint">Type company name or role (e.g. Google, SDE)…</string>
+    <string name="recent_searches">Recent Searches</string>
+    <string name="clear_recents">Clear</string>
+    <string name="empty_search_title">No matching opportunities</string>
+    <string name="empty_search_subtitle">Try a different company, role keyword, or toggle off filters.</string>
+
+    <!-- Opportunity Detail -->
+    <string name="detail_title">Opportunity Details</string>
+    <string name="fact_package">Package / Stipend</string>
+    <string name="fact_eligibility">Eligibility</string>
+    <string name="fact_deadline">Deadline</string>
+    <string name="fact_location">Location</string>
+    <string name="fact_batch">Graduation Batch</string>
+    <string name="fact_branches">Allowed Branches</string>
+    <string name="ai_summary_title">AI Summary</string>
+    <string name="ai_disclaimer">AI-generated, verify with the official notice</string>
+    <string name="selection_process_title">Selection Process</string>
+    <string name="eligibility_match_eligible">Eligible based on your profile (CGPA &amp; Branch)</string>
+    <string name="eligibility_match_check">Check eligibility criteria against your profile</string>
+    <string name="eligibility_match_ineligible">Does not match your profile CGPA/Branch</string>
+    <string name="apply_now">Apply on Official Portal</string>
+    <string name="leaving_app_title">You\'re leaving PlaceVerify</string>
+    <string name="leaving_app_body">You are about to open an external application link:\n\n%1$s\n\nAlways verify that the domain belongs to the official company or college placement cell.</string>
+    <string name="open_link">Open Link</string>
+    <string name="cancel">Cancel</string>
+    <string name="save_opportunity">Save</string>
+    <string name="saved_opportunity">Saved</string>
+    <string name="share_opportunity">Share</string>
+    <string name="report_opportunity">Report Opportunity</string>
+    <string name="report_dialog_title">Report Opportunity</string>
+    <string name="report_details_hint">Additional details (optional, max 500 chars)</string>
+    <string name="submit_report">Submit Report</string>
+    <string name="report_submitted">Report submitted. Thank you for keeping PlaceVerify accurate.</string>
+
+    <!-- Upload & AI Analysis -->
+    <string name="upload_title">Upload Placement Notice</string>
+    <string name="upload_privacy_warning">Privacy Note: Don\'t upload lists containing other students\' names, phone numbers, or roll numbers.</string>
+    <string name="source_camera">Take Photo</string>
+    <string name="source_gallery">Pick Image</string>
+    <string name="source_document">PDF / DOCX / TXT</string>
+    <string name="source_paste">Paste Notice Text</string>
+    <string name="paste_notice_hint">Paste forwarded WhatsApp placement message or official notice text here (max 20,000 chars)…</string>
+    <string name="analyze_with_ai">Analyze Notice with Gemini AI</string>
+    <string name="fill_manually">Fill Form Manually</string>
+    <string name="analyzing_step_1">Reading notice…</string>
+    <string name="analyzing_step_2">Extracting eligibility, package &amp; deadline…</string>
+    <string name="analyzing_step_3">Writing concise student summary…</string>
+    <string name="not_a_notice_title">This doesn\'t look like a placement notice</string>
+    <string name="not_a_notice_body">Gemini detected that this content may not be a job or internship notice. You can retry with another notice or fill the form manually.</string>
+    <string name="review_form_title">Review &amp; Verify Extracted Details</string>
+    <string name="please_check_hint">Please check — low confidence or missing in notice</string>
+    <string name="submit_for_verification">Submit for Verification</string>
+    <string name="upload_success_title">Submitted for Verification!</string>
+    <string name="upload_success_body">Your placement notice has been submitted as PENDING. Moderators can verify it, and you can track or edit it anytime in My Uploads.</string>
+
+    <!-- Saved -->
+    <string name="saved_title">Saved Opportunities</string>
+    <string name="saved_tab_upcoming">Upcoming</string>
+    <string name="saved_tab_closed">Closed</string>
+    <string name="saved_empty_upcoming">No upcoming saved opportunities. Tap the bookmark icon on any drive to get deadline reminders.</string>
+    <string name="saved_empty_closed">No closed saved opportunities.</string>
+    <string name="removed_from_saved">Removed from Saved</string>
+    <string name="undo">Undo</string>
+
+    <!-- Profile, Settings & Admin -->
+    <string name="profile_title">Student Profile</string>
+    <string name="edit_profile">Edit Academic Profile</string>
+    <string name="my_uploads">My Uploaded Notices</string>
+    <string name="settings_title">Settings &amp; Privacy</string>
+    <string name="admin_moderation_title">Admin Moderation Queue</string>
+    <string name="delete_account">Delete Account &amp; Data</string>
+    <string name="delete_account_confirm_title">Permanently Delete Account?</string>
+    <string name="delete_account_confirm_body">This will permanently delete your profile, saved opportunities, device tokens, uploaded notice files, andPending/Rejected notices. Verified notices will be anonymised to \'Deleted user\'.</string>
+    <string name="retry">Retry</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Briefcase handle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,30h20c2.2,0 4,1.8 4,4v4h-4v-4h-20v4h-4v-4c0,-2.2 1.8,-4 4,-4z" />
+    <!-- Briefcase body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,38h48c3.3,0 6,2.7 6,6v28c0,3.3 -2.7,6 -6,6H30c-3.3,0 -6,-2.7 -6,-6V44c0,-3.3 2.7,-6 6,-6z" />
+    <!-- Verification checkmark badge cutout on briefcase -->
+    <path
+        android:fillColor="#00695C"
+        android:pathData="M49.5,64.5L41,56l3.5,-3.5l5,5l14,-14l3.5,3.5z" />
+</vector>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delete Account &amp; Data — PlaceVerify</title>
+  <style>
+    :root {
+      --danger: #DC2626;
+      --primary: #1E40AF;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 32px 16px;
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    h1 { color: var(--danger); margin-top: 0; }
+    .steps {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin: 20px 0;
+    }
+    p, li { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Delete Your PlaceVerify Account &amp; Data</h1>
+    <p>
+      In accordance with Google Play User Data Policy, you can permanently delete your PlaceVerify
+      account and all associated personal data at any time.
+    </p>
+
+    <div class="steps">
+      <h3>Option 1: Instant In-App Deletion (Recommended)</h3>
+      <ol>
+        <li>Open the <strong>PlaceVerify</strong> Android app and sign in.</li>
+        <li>Navigate to the <strong>Profile</strong> tab on the bottom navigation bar.</li>
+        <li>Scroll to the bottom and tap <strong>Delete Account &amp; Data</strong>.</li>
+        <li>Confirm deletion. Your Firestore profile, saved opportunities, and Firebase Auth record are erased immediately.</li>
+      </ol>
+    </div>
+
+    <h3>Option 2: Web Deletion Request</h3>
+    <p>
+      If you have already uninstalled the app, email <strong>privacy@placeverify.app</strong> from your registered Google account email address with the subject line <code>DELETE MY PLACEVERIFY ACCOUNT</code>. Your account and associated data will be purged within 48 hours.
+    </p>
+
+    <h3>What Data Is Deleted?</h3>
+    <ul>
+      <li>Your Firebase Authentication account (UID, email, display name).</li>
+      <li>Your academic profile document (<code>users/{uid}</code>) including CGPA, branch, and graduation year.</li>
+      <li>All saved bookmarks and deadline reminder preferences (<code>users/{uid}/saved/*</code>).</li>
+      <li>Any placement notice files uploaded under your private storage folder (<code>notices/{uid}/*</code>).</li>
+    </ul>
+  </div>
+</body>
+</html>

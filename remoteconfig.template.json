@@ -1,0 +1,18 @@
+{
+  "parameters": {
+    "ai_model_name": {
+      "defaultValue": {
+        "value": "gemini-4-hydrogen"
+      },
+      "description": "Default free-tier Gemini model name used by Firebase AI Logic for placement notice extraction.",
+      "valueType": "STRING"
+    },
+    "min_supported_version_code": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "description": "Minimum supported Android versionCode before showing blocking update dialog.",
+      "valueType": "NUMBER"
+    }
+  }
+}

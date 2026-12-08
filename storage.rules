@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.get('admin', false) == true ||
+        (request.auth.token.get('email', '') == 'arpitrangi94@gmail.com' &&
+         request.auth.token.get('email_verified', false) == true)
+      );
+    }
+
+    function isAllowedContentType() {
+      return request.resource.contentType.matches('image/.*') ||
+             request.resource.contentType == 'application/pdf' ||
+             request.resource.contentType == 'text/plain';
+    }
+
+    match /notices/{uid}/{opportunityId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isSignedIn() &&
+                      request.auth.uid == uid &&
+                      request.auth.token.get('email_verified', false) == true &&
+                      request.resource != null &&
+                      request.resource.size < 10 * 1024 * 1024 &&
+                      isAllowedContentType();
+      allow delete: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

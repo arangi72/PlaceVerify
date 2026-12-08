@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<defaultsMap>
+    <entry>
+        <key>ai_model_name</key>
+        <value>gemini-3.5-flash-lite</value>
+    </entry>
+    <entry>
+        <key>min_supported_version_code</key>
+        <value>1</value>
+    </entry>
+</defaultsMap>
